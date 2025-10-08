@@ -38,6 +38,7 @@ DEFAULT_MAX_FILESIZE = None
 DEFAULT_CACHE_PATH = user_cache_path(
     appname="morb", appauthor="morb-users", ensure_exists=True
 )
+DEFAULT_PYMOR_PATH = DEFAULT_CACHE_PATH / "pymor"
 DEFAULT_MMESS_PATH = DEFAULT_CACHE_PATH / "MMESS"
 DEFAULT_MORLAB_PATH = DEFAULT_CACHE_PATH / "morlab"
 DEFAULT_TECTONIC_PATH = DEFAULT_CACHE_PATH / "tectonic"
@@ -59,6 +60,7 @@ class Settings(BaseSettings):
     indexfilehash: SHA256Hash = DEFAULT_INDEXFILEHASH
     max_filesize: Optional[HumanFileSize] = DEFAULT_MAX_FILESIZE
     cache: Path = DEFAULT_CACHE_PATH
+    pymor_path: Path = DEFAULT_PYMOR_PATH
     mmess_path: Path = DEFAULT_MMESS_PATH
     morlab_path: Path = DEFAULT_MORLAB_PATH
     tectonic_path: Path = DEFAULT_TECTONIC_PATH
@@ -182,6 +184,8 @@ def create_config(yaml_path: Path):
         f'max_filesize: "{DEFAULT_MAX_FILESIZE}"\n'
         "# Custom Cache location\n"
         f'cache: "{str(DEFAULT_CACHE_PATH)}"\n'
+        "# Custom PyMOR location\n"
+        f'pymor_path: "{str(DEFAULT_PYMOR_PATH)}"\n'
         "# Custom MESS location\n"
         f'mmess_path: "{str(DEFAULT_MMESS_PATH)}"\n'
         "# Custom MORLAB location\n"

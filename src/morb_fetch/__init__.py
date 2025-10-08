@@ -27,6 +27,7 @@ from morb_fetch.toolkits import (
     ZenodoToolkitDownloader,
     MORLABDownloader,
     MMESSDownloader,
+    PyMORDownloader,
 )
 from morb_fetch.bindings import (
     TectonicDownloader,
@@ -52,6 +53,7 @@ __all__ = [
     "ToolkitDownloader",
     "MORLABDownloader",
     "MMESSDownloader",
+    "PyMORDownloader",
     "ZenodoToolkitDownloader",
     "TectonicDownloader",
     "TectonicBiberDownloader",
