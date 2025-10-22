@@ -3,8 +3,8 @@ import logging
 from rich.console import Console
 from rich.table import Table
 from rich import print
-from typing import Optional
 from pathlib import Path
+from typing import override, Any
 from platformdirs import user_config_path, user_cache_path
 from pydantic import AnyHttpUrl, TypeAdapter
 from pydantic_settings import (
@@ -24,13 +24,14 @@ config_path = Path.cwd()
 config_filename = "morb_fetch.config.yaml"
 local_config = config_path / config_filename
 if local_config.exists():
-    DEFAULT_CONFIG_FILE = local_config
+     config = local_config
 else:
     config_path = user_config_path(appname="morb", appauthor="morb-users")
     global_config = config_path / config_filename
-    DEFAULT_CONFIG_FILE = global_config
+    config = global_config
 
 # Default CONFIG values
+DEFAULT_CONFIG_FILE = config
 DEFAULT_SERVER_URL = "https://modelreduction.org/morb-data/"
 DEFAULT_INDEXFILE = "examples.csv"
 DEFAULT_INDEXFILEHASH = "sha256:39a07469c4b4952d66969288608cd1cccc3d86966456d7579b9dcf4b2383a54a"
@@ -58,7 +59,7 @@ class Settings(BaseSettings):
     serverurl: AnyHttpUrl = AnyHttpUrl(DEFAULT_SERVER_URL)
     indexfile: CSVFilename = DEFAULT_INDEXFILE
     indexfilehash: SHA256Hash = DEFAULT_INDEXFILEHASH
-    max_filesize: Optional[HumanFileSize] = DEFAULT_MAX_FILESIZE
+    max_filesize: HumanFileSize | None = DEFAULT_MAX_FILESIZE
     cache: Path = DEFAULT_CACHE_PATH
     pymor_path: Path = DEFAULT_PYMOR_PATH
     mmess_path: Path = DEFAULT_MMESS_PATH
@@ -71,6 +72,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    @override
     @classmethod
     def settings_customise_sources(
         cls,
@@ -137,9 +139,9 @@ def print_config() -> None:
 
     def _print_dict_as_table(
         title: str,
-        data: dict,
-        colors: Optional[list[str]] = None,
-        console: Optional[Console] = None,
+        data: dict[str, Any],
+        colors: list[str] | None = None,
+        console: Console | None = None,
     ):
         if colors is None:
             colors = ["magenta", "deep_sky_blue1", "orange1"]
@@ -198,7 +200,7 @@ def create_config(yaml_path: Path):
         print("Config already exists!")
     else:
         with open(yaml_path, "w") as f:
-            f.write(config_data)
+            _ = f.write(config_data)
 
 
 def list_config():

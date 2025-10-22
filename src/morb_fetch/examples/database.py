@@ -1,5 +1,6 @@
-from typing import Optional
+from typing import Any
 from urllib.parse import urljoin
+from pathlib import Path
 import polars as pl
 import pooch
 import logging
@@ -18,7 +19,7 @@ class Database:
     a specific example by name and identifier.
     """
 
-    def __init__(self, config: Optional[Settings] = None):
+    def __init__(self, config: Settings | None = None):
         """
         Load the examples from the database.
 
@@ -29,7 +30,7 @@ class Database:
             config = get_config()
 
         # Cache directory for downloaded files
-        self.cache_dir = (config.cache).expanduser().resolve(strict=False) / "data"
+        self.cache_dir: Path = (config.cache).expanduser().resolve(strict=False) / "data"
         ## Create directory if it doesn't exist
         if not self.cache_dir.exists():
             logger.info(f"Creating examples cache directory: {self.cache_dir}")
@@ -37,10 +38,10 @@ class Database:
 
         # Path to the examples database
         fileurl = urljoin(str(config.serverurl), config.indexfile)
-        self.filepath = self.cache_dir / config.indexfile
+        self.filepath: Path = self.cache_dir / config.indexfile
         try:
             # Check if the file is readable as a CSV
-            self.data = pl.read_csv(
+            self.data: pl.DataFrame = pl.read_csv(
                 self.filepath, infer_schema=False, missing_utf8_is_empty_string=True
             )
         except FileNotFoundError:
@@ -70,7 +71,7 @@ class Database:
         """
         return self.data["id"].to_list()
 
-    def lookup(self, id: str) -> dict:
+    def lookup(self, id: str) -> dict[str, Any]:
         """
         Lookup an example by its identifier.
 

@@ -1,4 +1,4 @@
-from abc import ABC, abstractmethod
+from abc import ABCMeta, abstractmethod
 import pooch
 import logging
 from typing import ClassVar
@@ -12,7 +12,7 @@ pooch_logger = pooch.get_logger()
 pooch_logger.setLevel("WARNING")
 
 
-class ToolkitDownloader(BaseModel, ABC):
+class ToolkitDownloader(BaseModel, metaclass=ABCMeta):
     """
     Base Downloader class for Toolkits
     """
@@ -66,7 +66,7 @@ class ZenodoToolkitDownloader(ToolkitDownloader):
         downloader.load_registry_from_doi()
 
         # fetch file
-        downloader.fetch(
+        _ = downloader.fetch(
             fname=zip_filename,
             processor=pooch.Unzip(extract_dir='.'),
             progressbar=True,

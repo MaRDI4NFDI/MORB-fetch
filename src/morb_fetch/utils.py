@@ -1,8 +1,9 @@
+from typing import Any
 from pathlib import Path
 
 from morb_fetch._types import HumanFileSize
 
-def loadmat(filepath: Path) -> dict:
+def loadmat(filepath: Path) -> dict[str, Any]:
     """
     Load a MATLAB file using pymatreader.read_mat.
 
@@ -46,7 +47,7 @@ def parse_human_size(s: HumanFileSize) -> int:
 
     raise ValueError(f"Could not parse size: {s}")
 
-def setup_logging():
+def setup_logging() -> None:
     from rich.logging import RichHandler
     import logging
 

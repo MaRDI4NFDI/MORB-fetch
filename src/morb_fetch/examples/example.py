@@ -1,4 +1,4 @@
-from typing import Union
+from typing import Any
 from pathlib import Path
 from urllib.parse import urljoin
 import pooch
@@ -7,11 +7,11 @@ import logging
 from morb_fetch.utils import parse_human_size, loadmat
 from morb_fetch.config import get_config
 from morb_fetch.examples.database import Database, get_database
-from morb_fetch.examples.datasets import DataSetType
 
 logger = logging.getLogger("morb_fetch")
 pooch_logger = pooch.get_logger()
 pooch_logger.setLevel(logging.ERROR)
+
 
 class Example:
     """
@@ -21,8 +21,8 @@ class Example:
 
     def __init__(
         self,
-        meta: Union[dict, str],
-        database: Union[Database, None] = None,
+        meta: dict[str, Any] | str,
+        database: Database | None = None,
     ):
         """
         Lookup the example ID in `Database` and initialize with metadata.
@@ -31,12 +31,7 @@ class Example:
             meta (dict): The metadata of the example.
         """
         self._database = database or get_database()
-        if isinstance(meta, str):
-            self.meta = self._database.lookup(meta)
-        elif isinstance(meta, dict):
-            self.meta = meta
-        else:
-            raise ValueError("Argument must be an example id string or metadata dict.")
+        self.meta = meta if isinstance(meta, dict) else self._database.lookup(meta)
 
     def retrieve(self):
         """
@@ -82,7 +77,7 @@ class Example:
             data = loadmat(Path(filepath)) # Load MAT
 
         self.filepath = filepath
-        self.data = DataSetType.validate_python(data) # Validate and categorize dataset
+        self.data: dict[str, Any] = data
 
         logger.info(f"Loaded example data from {str(filepath)}")
 
