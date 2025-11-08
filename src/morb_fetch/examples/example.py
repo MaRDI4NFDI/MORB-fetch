@@ -84,7 +84,7 @@ class Example:
     def __getitem__(self, key):
         """
         Retrieve a value either from the metadata or data dictionary.
-        This feature is added as syntactic sugar to make accessing metadata and data more convenient.
+        This is just syntactic sugar to make accessing metadata and data more convenient.
 
         Parameters
         ----------
@@ -107,10 +107,13 @@ class Example:
             try:
                 return getattr(self.data, key)
             except AttributeError:
-                raise AttributeError(
-                    f"'{self.__class__.__name__}' object has no 'data' attribute."
-                    f" If you are trying to access matrices, first load the datasets using {self.__class__.__name__}.retrieve()"
-                )
+                if isinstance(self.data, dict):
+                    return self.data.get(key)
+                else:
+                    raise AttributeError(
+                        f"'{self.__class__.__name__}' object has no 'data' attribute."
+                        f" If you are trying to access matrices, first load the datasets using {self.__class__.__name__}.retrieve()"
+                    )
             except KeyError:
                 raise KeyError(
                     f"'{self.__class__.__name__}' object has no '{key}' attribute."
