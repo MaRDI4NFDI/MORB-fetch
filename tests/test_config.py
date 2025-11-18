@@ -28,7 +28,7 @@ def test_load_default_config():
     config = get_config()
 
     # Check default values
-    assert config.cache == user_cache_path(appname="morb", appauthor="morb-users") / "data"
+    assert config.cache == user_cache_path(appname="morb", appauthor="morb-users")
 
     clear_config()
 
