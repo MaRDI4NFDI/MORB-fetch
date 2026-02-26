@@ -92,3 +92,27 @@ Subsequently, you can run the demos,
 ```bash
 uv run demos/steel_profile.py
 ```
+
+## Docker
+
+You can run tests and demos in an isolated Docker environment.
+
+Build the image:
+
+```bash
+docker build -t morb-fetch-test .
+```
+
+Run tests plus the README demo (`demos/steel_profile.py`):
+
+```bash
+docker run --rm -it morb-fetch-test bash -lc "scripts/docker-test.sh"
+```
+
+Run all demos as well:
+
+```bash
+docker run --rm -it -e RUN_ALL_DEMOS=1 morb-fetch-test bash -lc "scripts/docker-test.sh"
+```
+
+For cache persistence and additional details, see [DOCKER.md](DOCKER.md).
