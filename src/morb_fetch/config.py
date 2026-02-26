@@ -4,7 +4,7 @@ from rich.console import Console
 from rich.table import Table
 from rich import print
 from pathlib import Path
-from typing import override, Any
+from typing import override, Any, Literal
 from platformdirs import user_config_path, user_cache_path
 from pydantic import AnyHttpUrl, TypeAdapter
 from pydantic_settings import (
@@ -35,6 +35,9 @@ DEFAULT_CONFIG_FILE = config
 DEFAULT_SERVER_URL = "https://modelreduction.org/morb-data/"
 DEFAULT_INDEXFILE = "examples.csv"
 DEFAULT_INDEXFILEHASH = "sha256:39a07469c4b4952d66969288608cd1cccc3d86966456d7579b9dcf4b2383a54a"
+DEFAULT_INDEX_SOURCE = "csv"
+DEFAULT_SPARQL_ENDPOINT = "https://sparql.main.m1.mardi.ovh/mathalgodb/sparql"
+DEFAULT_SPARQL_TIMEOUT = 30
 DEFAULT_MAX_FILESIZE = None
 DEFAULT_CACHE_PATH = user_cache_path(
     appname="morb", appauthor="morb-users", ensure_exists=True
@@ -59,6 +62,9 @@ class Settings(BaseSettings):
     serverurl: AnyHttpUrl = AnyHttpUrl(DEFAULT_SERVER_URL)
     indexfile: CSVFilename = DEFAULT_INDEXFILE
     indexfilehash: SHA256Hash = DEFAULT_INDEXFILEHASH
+    index_source: Literal["csv", "sparql"] = DEFAULT_INDEX_SOURCE
+    sparql_endpoint: AnyHttpUrl = AnyHttpUrl(DEFAULT_SPARQL_ENDPOINT)
+    sparql_timeout: int = DEFAULT_SPARQL_TIMEOUT
     max_filesize: HumanFileSize | None = DEFAULT_MAX_FILESIZE
     cache: Path = DEFAULT_CACHE_PATH
     pymor_path: Path = DEFAULT_PYMOR_PATH
@@ -182,6 +188,11 @@ def create_config(yaml_path: Path):
         f'serverurl: "{DEFAULT_SERVER_URL}"\n'
         f'indexfile: "{DEFAULT_INDEXFILE}"\n'
         f'indexfilehash: "{DEFAULT_INDEXFILEHASH}"\n'
+        '# Select index backend: "csv" or "sparql"\n'
+        f'index_source: "{DEFAULT_INDEX_SOURCE}"\n'
+        "# SPARQL backend endpoint and timeout in seconds\n"
+        f'sparql_endpoint: "{DEFAULT_SPARQL_ENDPOINT}"\n'
+        f'sparql_timeout: {DEFAULT_SPARQL_TIMEOUT}\n'
         '# Restrict downloads to file size\n'
         f'max_filesize: "{DEFAULT_MAX_FILESIZE}"\n'
         "# Custom Cache location\n"

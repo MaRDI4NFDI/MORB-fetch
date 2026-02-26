@@ -93,6 +93,28 @@ Subsequently, you can run the demos,
 uv run demos/steel_profile.py
 ```
 
+## SPARQL Backend
+
+The examples index can be loaded from the MaRDI SPARQL endpoint instead of `examples.csv`.
+
+### Local usage
+
+Use environment variables:
+
+```bash
+MORBFETCH_INDEX_SOURCE=sparql \
+MORBFETCH_SPARQL_ENDPOINT=https://sparql.main.m1.mardi.ovh/mathalgodb/sparql \
+uv run demos/steel_profile.py
+```
+
+Or set these keys in `morb_fetch.config.yaml`:
+
+```yaml
+index_source: "sparql"
+sparql_endpoint: "https://sparql.main.m1.mardi.ovh/mathalgodb/sparql"
+sparql_timeout: 30
+```
+
 ## Docker
 
 You can run tests and demos in an isolated Docker environment.
@@ -107,6 +129,21 @@ Run tests plus the README demo (`demos/steel_profile.py`):
 
 ```bash
 docker run --rm -it morb-fetch-test bash -lc "scripts/docker-test.sh"
+```
+
+Run the README demo using SPARQL index metadata:
+
+```bash
+docker run --rm -it \
+  -e MORBFETCH_INDEX_SOURCE=sparql \
+  morb-fetch-test bash -lc "uv run python demos/steel_profile.py"
+```
+
+Compare CSV vs SPARQL index data:
+
+```bash
+docker run --rm -it morb-fetch-test bash -lc \
+  "uv run python scripts/compare_index_backends.py"
 ```
 
 Run all demos as well:
