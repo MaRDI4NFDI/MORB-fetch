@@ -118,6 +118,7 @@ sparql_timeout: 30
 ## Docker
 
 You can run tests and demos in an isolated Docker environment.
+The commands below remain the primary/legacy call style.
 
 Build the image:
 
@@ -153,3 +154,44 @@ docker run --rm -it -e RUN_ALL_DEMOS=1 morb-fetch-test bash -lc "scripts/docker-
 ```
 
 For cache persistence and additional details, see [DOCKER.md](DOCKER.md).
+
+### Optional: Docker Compose
+
+An optional [`compose.yaml`](compose.yaml) is available as a wrapper around the same image/scripts.
+Use `docker compose run --rm ...` for one-off commands to avoid leaving stopped one-off containers.
+
+Build:
+
+```bash
+docker compose build
+```
+
+Run tests plus README demo:
+
+```bash
+docker compose run --rm test
+```
+
+Run all demos:
+
+```bash
+docker compose run --rm test-all
+```
+
+Run README demo with SPARQL backend:
+
+```bash
+docker compose run --rm demo-sparql
+```
+
+Compare CSV and SPARQL index backends:
+
+```bash
+docker compose run --rm compare-index
+```
+
+If you accidentally ran compose one-offs without `--rm`, clean leftovers with:
+
+```bash
+docker compose down --remove-orphans
+```

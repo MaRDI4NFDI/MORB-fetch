@@ -1,0 +1,43 @@
+name: morb-fetch
+
+services:
+  app:
+    build:
+      context: .
+    image: morb-fetch-test
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    command: bash
+
+  test:
+    build:
+      context: .
+    image: morb-fetch-test
+    working_dir: /app
+    command: bash -lc "scripts/docker-test.sh"
+
+  test-all:
+    build:
+      context: .
+    image: morb-fetch-test
+    working_dir: /app
+    environment:
+      RUN_ALL_DEMOS: "1"
+    command: bash -lc "scripts/docker-test.sh"
+
+  demo-sparql:
+    build:
+      context: .
+    image: morb-fetch-test
+    working_dir: /app
+    environment:
+      MORBFETCH_INDEX_SOURCE: sparql
+    command: bash -lc "uv run python demos/steel_profile.py"
+
+  compare-index:
+    build:
+      context: .
+    image: morb-fetch-test
+    working_dir: /app
+    command: bash -lc "uv run python scripts/compare_index_backends.py"

@@ -10,6 +10,45 @@ This containerized setup runs:
 docker build -t morb-fetch-test .
 ```
 
+## Optional: Docker Compose wrapper
+
+`compose.yaml` wraps the same image and scripts. Existing `docker run` commands remain supported.
+For one-off commands, use `docker compose run --rm ...` to avoid stopped one-off containers.
+
+```bash
+docker compose build
+```
+
+Run tests + README demo:
+
+```bash
+docker compose run --rm test
+```
+
+Run all demos:
+
+```bash
+docker compose run --rm test-all
+```
+
+Run README demo with SPARQL index:
+
+```bash
+docker compose run --rm demo-sparql
+```
+
+Compare CSV and SPARQL index backends:
+
+```bash
+docker compose run --rm compare-index
+```
+
+If you already have one-off leftovers (orphan warning), clean them with:
+
+```bash
+docker compose down --remove-orphans
+```
+
 ## Run tests + README demo
 
 ```bash
