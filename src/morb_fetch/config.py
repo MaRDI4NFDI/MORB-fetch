@@ -38,6 +38,7 @@ DEFAULT_INDEXFILEHASH = "sha256:39a07469c4b4952d66969288608cd1cccc3d86966456d757
 DEFAULT_INDEX_SOURCE = "csv"
 DEFAULT_SPARQL_ENDPOINT = "https://sparql.main.m1.mardi.ovh/mathalgodb/sparql"
 DEFAULT_SPARQL_TIMEOUT = 30
+DEFAULT_INDEX_REQUIRED_FIELDS = ("category", "sourceFilehash", "sourceFilesize")
 DEFAULT_MAX_FILESIZE = None
 DEFAULT_CACHE_PATH = user_cache_path(
     appname="morb", appauthor="morb-users", ensure_exists=True
@@ -65,6 +66,7 @@ class Settings(BaseSettings):
     index_source: Literal["csv", "sparql"] = DEFAULT_INDEX_SOURCE
     sparql_endpoint: AnyHttpUrl = AnyHttpUrl(DEFAULT_SPARQL_ENDPOINT)
     sparql_timeout: int = DEFAULT_SPARQL_TIMEOUT
+    index_required_fields: tuple[str, ...] = DEFAULT_INDEX_REQUIRED_FIELDS
     max_filesize: HumanFileSize | None = DEFAULT_MAX_FILESIZE
     cache: Path = DEFAULT_CACHE_PATH
     pymor_path: Path = DEFAULT_PYMOR_PATH
@@ -182,6 +184,10 @@ def create_config(yaml_path: Path):
     Args:
         yaml_path (Path): The path to the YAML configuration file.
     """
+    required_fields_yaml = "".join(
+        [f"  - {field}\n" for field in DEFAULT_INDEX_REQUIRED_FIELDS]
+    )
+
     config_data = (
         "# Server configuration for MORB-Fetch\n"
         "# Server URL, database file and file hash\n"
@@ -193,6 +199,9 @@ def create_config(yaml_path: Path):
         "# SPARQL backend endpoint and timeout in seconds\n"
         f'sparql_endpoint: "{DEFAULT_SPARQL_ENDPOINT}"\n'
         f'sparql_timeout: {DEFAULT_SPARQL_TIMEOUT}\n'
+        "# Keep only benchmarks that have non-empty values in these fields\n"
+        "index_required_fields:\n"
+        f"{required_fields_yaml}"
         '# Restrict downloads to file size\n'
         f'max_filesize: "{DEFAULT_MAX_FILESIZE}"\n'
         "# Custom Cache location\n"

@@ -46,9 +46,34 @@ class Database:
             self.data = self._load_from_csv(config)
         else:
             raise ValueError("index_source must be either 'csv' or 'sparql'")
+        self.data = self._filter_required_fields(self.data, config)
         logger.info(
             f"Loaded example database: {str(self.filepath)}"
         )
+
+    def _filter_required_fields(self, data: pl.DataFrame, config: Settings) -> pl.DataFrame:
+        required_fields = tuple(config.index_required_fields or ())
+        if not required_fields:
+            return data
+
+        missing_columns = [field for field in required_fields if field not in data.columns]
+        if missing_columns:
+            raise ValueError(
+                f"index_required_fields contains unknown columns: {missing_columns}"
+            )
+
+        before = data.height
+        exprs = [
+            pl.col(field).cast(pl.Utf8).fill_null("").str.strip_chars().ne("")
+            for field in required_fields
+        ]
+        filtered = data.filter(pl.all_horizontal(exprs))
+        dropped = before - filtered.height
+        if dropped > 0:
+            logger.info(
+                f"Filtered out {dropped} benchmarks missing required fields: {required_fields}"
+            )
+        return filtered
 
     def _load_from_csv(self, config: Settings) -> pl.DataFrame:
         fileurl = urljoin(str(config.serverurl), config.indexfile)
